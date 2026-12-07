@@ -77,7 +77,7 @@ button.row { all: unset; box-sizing: border-box; width: 100%; display: flex; ali
 div.srow { cursor: default; }
 .srow .grow { flex: 1; }
 .srow .sub { margin-top: 3px; font-size: 13px; line-height: 18px; color: var(--muted); }
-.srow input[type=number] { width: 76px; text-align: right; font-size: 17px; border: 0; background: var(--bg); border-radius: 999px; padding: 8px 12px; outline: none; }
+.srow input[type=number] { width: 76px; text-align: center; font-size: 17px; border: 0; background: var(--bg); border-radius: 999px; padding: 8px 12px; outline: none; }
 .srow input[type=number]:focus { box-shadow: 0 0 0 2px var(--primary); }
 .srow .unit { width: 44px; color: var(--muted); font-size: 15px; }
 .note { margin: 8px 4px 0; font-size: 13px; line-height: 18px; color: var(--muted); }
@@ -163,7 +163,7 @@ div.srow { cursor: default; }
         <label class="srow"><span class="grow">Statutory</span><input type="number" inputmode="decimal" id="sStat" min="0" step="0.5"><span class="unit">days</span></label>
         <label class="srow"><span class="grow">Non-statutory</span><input type="number" inputmode="decimal" id="sExtra" min="0" step="0.5"><span class="unit">days</span></label>
         <label class="srow"><span class="grow">Working time reduction</span><input type="number" inputmode="decimal" id="sWtr" min="0" step="0.5"><span class="unit">days</span></label>
-        <div class="srow"><span class="grow" style="font-weight:600">Total</span><span id="sTotal" style="width:76px;padding-right:12px;text-align:right;font-weight:600"></span><span class="unit" style="color:var(--ink);font-weight:600">days</span></div>
+        <div class="srow"><span class="grow" style="font-weight:600">Total</span><span id="sTotal" style="width:76px;text-align:center;font-weight:600"></span><span class="unit" style="color:var(--ink);font-weight:600">days</span></div>
       </div>
       <h2 class="sh">Rules</h2>
       <div class="card">
