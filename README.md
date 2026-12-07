@@ -6,3 +6,5 @@ Live at https://yeochoi.github.io/leave/. Open it in Safari and choose Add to Ho
 
 - Everything stays on the phone in local storage. Settings has backup and restore.
 - Rules. Statutory days end on 30 June of the next year. Non-statutory days end five years after the year they were given. Working time reduction ends at the end of its year.
+
+- Weekends and Dutch public holidays (New Year, Easter Monday, King's Day, Ascension Day, Whit Monday, Christmas) are never counted as leave. A range across the new year comes out of each year's own days, day by day.
