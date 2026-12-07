@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Leave</title>
-<meta name="description" content="Know your days off and when they end.">
+<meta name="description" content="How many days off you have, and when they expire.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Leave">
@@ -18,9 +18,8 @@
 <style>
 :root {
   --bg: #F3F7F2; --surface: #FFFFFF; --ink: #16231C; --muted: #5B6B62; --chevron: #7F8C85;
-  --primary: #4CC38A; --line-fill: #2EA36D; --green-text: #1D6B47; --soft: #DDF2E6;
-  --line: #E4ECE6; --chip: #E6EDE7; --coral-text: #A83C18;
-  --gutter: 22px; --radius-card: 16px;
+  --primary: #4CC38A; --green-text: #1D6B47; --line: #E4ECE6; --chip: #E6EDE7; --coral-text: #A83C18;
+  --gutter: 22px;
   --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -31,63 +30,64 @@ body { font-family: Outfit, -apple-system, system-ui, sans-serif; color: var(--i
 button, input { font-family: inherit; color: inherit; touch-action: manipulation; }
 p, h1, h2 { margin: 0; }
 svg { flex-shrink: 0; }
-
-.t-display { font-size: 40px; line-height: 46px; font-weight: 300; letter-spacing: -0.02em; }
-.t-amount { font-size: 56px; line-height: 62px; font-weight: 300; letter-spacing: -0.02em; }
-.t-section { font-size: 20px; line-height: 26px; font-weight: 600; }
-.t-title { font-size: 17px; line-height: 22px; font-weight: 600; }
-.t-body { font-size: 17px; line-height: 22px; }
-.t-sub { font-size: 15px; line-height: 20px; }
-.t-small { font-size: 13px; line-height: 18px; }
-.muted { color: var(--muted); } .green { color: var(--green-text); } .coral { color: var(--coral-text); } .w6 { font-weight: 600; }
+.muted { color: var(--muted); }
 
 .page { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); transform-origin: 50% 0; transition: transform .45s var(--ease-sheet), border-radius .45s var(--ease-sheet), filter .45s var(--ease-sheet); overflow: hidden; }
 html.sheet-open .page { transform: translateY(calc(var(--st) + 8px)) scale(.93); border-radius: 18px; filter: brightness(.86); }
 .wrap { width: 100%; max-width: 560px; margin: 0 auto; }
-.view { flex-grow: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(var(--st) + 24px) var(--gutter) 24px; display: none; flex-direction: column; }
+.view { flex-grow: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: calc(var(--st) + 16px) var(--gutter) 24px; display: none; flex-direction: column; }
 .view.on { display: flex; }
-.bottom { flex-shrink: 0; padding: 0 var(--gutter) var(--sb); background: var(--bg); }
+.bottom { flex-shrink: 0; background: var(--bg); }
+.bottom .btnwrap { padding: 8px var(--gutter) 12px; }
+body.on-settings .bottom .btnwrap { display: none; }
 
-.yearline { margin-top: 14px; display: flex; align-items: center; gap: 6px; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--green-text); }
-.yearline.coral { color: var(--coral-text); }
-.section { margin-top: 40px; }
+.datebtn { all: unset; box-sizing: border-box; height: 44px; padding: 0 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; cursor: pointer; }
+.label { font-size: 17px; line-height: 22px; color: var(--muted); }
+.big { margin-top: 4px; font-size: 72px; line-height: 76px; font-weight: 300; letter-spacing: -0.03em; }
+.big span { font-size: 28px; letter-spacing: 0; margin-left: 8px; }
+.h2 { margin: 36px 0 4px; font-size: 17px; line-height: 22px; font-weight: 600; }
+.title { margin-top: 6px; font-size: 32px; line-height: 38px; font-weight: 400; letter-spacing: -0.02em; }
 .list > * + * { border-top: 1px solid var(--line); }
-.row { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
-button.row, label.row { all: unset; box-sizing: border-box; width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; cursor: pointer; }
-.list > * + button.row, .list > * + label.row { border-top: 1px solid var(--line); }
-.row .sub { margin-top: 3px; }
-.name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.chip { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--green-text); background: var(--soft); border-radius: 999px; padding: 3px 10px; }
-.empty { padding: 18px 0; color: var(--muted); line-height: 22px; }
-.card { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 0 16px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 0; }
+.row .amt { font-size: 24px; line-height: 30px; }
+.row .type { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--muted); }
+.row .date { font-size: 17px; line-height: 22px; text-align: right; }
+button.row { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; cursor: pointer; }
+.list > * + button.row { border-top: 1px solid var(--line); }
+.newline { margin-top: 16px; display: flex; align-items: center; gap: 8px; color: var(--green-text); font-size: 15px; line-height: 20px; font-weight: 500; }
+.empty { padding: 18px 0; color: var(--muted); font-size: 15px; line-height: 20px; }
+.hint { margin-top: 10px; font-size: 13px; line-height: 18px; color: var(--muted); }
 
 .main-btn { all: unset; box-sizing: border-box; width: 100%; height: 54px; border-radius: 999px; background: var(--primary); color: var(--ink); font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform .15s, opacity .15s; }
 .main-btn:active { transform: scale(.98); }
 .main-btn:disabled { opacity: .4; cursor: default; transform: none; }
-.text-btn { all: unset; box-sizing: border-box; width: 100%; height: 54px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 17px; font-weight: 600; }
-#logBtn { margin: 8px 0 12px; }
-body:not(.on-leave) #logBtn { display: none; }
+.text-btn { all: unset; box-sizing: border-box; width: 100%; height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 17px; font-weight: 600; color: var(--coral-text); }
+.text-btn[hidden] { display: none; }
 
-.tabbar { display: flex; padding: 2px 0 6px; }
-.tabbtn { all: unset; box-sizing: border-box; flex: 1; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; color: var(--muted); font-size: 13px; line-height: 16px; }
+.tabbar { display: flex; padding: 4px var(--gutter) calc(var(--sb) + 6px); border-top: 1px solid var(--line); }
+.tabbtn { all: unset; box-sizing: border-box; flex: 1; height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; color: var(--muted); font-size: 12px; line-height: 16px; }
 .tabbtn[aria-current="page"] { color: var(--green-text); font-weight: 600; }
-@media (display-mode: browser) { .tabbar { padding-bottom: 14px; } }
+@media (display-mode: browser) { .tabbar { padding-bottom: calc(var(--sb) + 14px); } }
 
-/* Timeline */
-.tl-item { display: flex; gap: 14px; padding: 14px 0; }
-.dot { width: 10px; height: 10px; border-radius: 999px; margin-top: 6px; flex-shrink: 0; background: #C3CEC7; }
-.dot.in { background: var(--line-fill); } .dot.end { background: var(--coral-text); }
-.tl-item .grow { flex: 1; min-width: 0; }
-.tl-item .top { display: flex; justify-content: space-between; gap: 12px; }
-
-.bar { height: 3px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 10px; }
-.bar > i { display: block; height: 100%; border-radius: 999px; background: var(--line-fill); }
+/* Settings */
+.sh { margin: 32px 0 0; font-size: 20px; line-height: 26px; font-weight: 600; }
+.card { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+.card > * + * { border-top: 1px solid var(--line); }
+.srow { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 16px; cursor: pointer; font-size: 17px; line-height: 22px; }
+div.srow { cursor: default; }
+.srow .grow { flex: 1; }
+.srow .sub { margin-top: 3px; font-size: 13px; line-height: 18px; color: var(--muted); }
+.srow input[type=number] { width: 76px; text-align: right; font-size: 17px; border: 0; background: var(--bg); border-radius: 999px; padding: 8px 12px; outline: none; }
+.srow input[type=number]:focus { box-shadow: 0 0 0 2px var(--primary); }
+.srow .unit { width: 44px; color: var(--muted); font-size: 15px; }
+.note { margin: 8px 4px 0; font-size: 13px; line-height: 18px; color: var(--muted); }
 
 /* Sheets */
 .sheet-wrap { position: fixed; inset: 0; z-index: 10; display: none; align-items: flex-end; background: rgba(14,23,18,.32); }
 .sheet-wrap.on { display: flex; animation: dim .3s ease-out; }
 .sheet-wrap.leaving { animation: undim .3s ease-in forwards; pointer-events: none; }
-.sheet { position: relative; width: 100%; height: calc(100% - var(--st) - 14px); background: var(--bg); border-radius: 18px 18px 0 0; display: flex; flex-direction: column; overflow: hidden; transition: transform .3s var(--ease-sheet); }
+.sheet { position: relative; width: 100%; max-height: calc(100% - var(--st) - 14px); background: var(--bg); border-radius: 18px 18px 0 0; display: flex; flex-direction: column; overflow: hidden; transition: transform .3s var(--ease-sheet); }
+.sheet.full { height: calc(100% - var(--st) - 14px); }
 .sheet.dragging { transition: none; }
 .sheet-wrap.on .sheet { animation: up .5s var(--ease-sheet); }
 .sheet-wrap.leaving .sheet { animation: down .3s cubic-bezier(.4,0,1,1) forwards; }
@@ -98,165 +98,160 @@ body:not(.on-leave) #logBtn { display: none; }
 .grab { position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 999px; background: #C3CEC7; }
 .sheet-head { flex-shrink: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 18px var(--gutter) 0; touch-action: none; }
 .sheet-head > :last-child { justify-self: end; }
-.sheet-body { flex-grow: 1; overflow-y: auto; padding: 0 var(--gutter) 24px; display: flex; flex-direction: column; }
+.sheet-body { flex-grow: 1; overflow-y: auto; padding: 0 var(--gutter) 16px; }
 .sheet-foot { flex-shrink: 0; padding: 12px var(--gutter) calc(var(--sb) + 20px); }
 .round { all: unset; box-sizing: border-box; width: 44px; height: 44px; border-radius: 999px; background: var(--chip); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink); }
-.round:disabled { color: var(--chevron); cursor: default; }
+.round.sm { width: 36px; height: 36px; }
+.round:disabled { color: #B8C4BC; cursor: default; }
+.st { font-size: 17px; font-weight: 600; }
 
-.amount { text-align: center; margin-top: 32px; }
-.field { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 60px; }
-.pillbtn { position: relative; font-size: 17px; background: var(--chip); border-radius: 999px; padding: 9px 16px; min-height: 40px; display: flex; align-items: center; cursor: pointer; }
+.frow { display: flex; align-items: center; justify-content: space-between; min-height: 58px; padding: 6px 16px; }
+.frow > p { font-size: 17px; color: var(--muted); }
+.pillbtn { position: relative; font-size: 17px; background: var(--chip); border-radius: 999px; padding: 8px 14px; display: flex; align-items: center; cursor: pointer; }
 .pillbtn input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; border: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .stepper { display: flex; align-items: center; gap: 6px; }
-.stepper .val { width: 44px; text-align: center; font-size: 17px; }
-.card .field input { width: 96px; text-align: right; font-size: 17px; border: 0; background: var(--bg); border-radius: 999px; padding: 9px 14px; outline: none; }
-.card .field input:focus { box-shadow: 0 0 0 2px var(--line-fill); }
-.note { margin-top: 8px; }
+.stepper .val { width: 40px; text-align: center; font-size: 17px; }
+.result { margin-top: 32px; }
+.result .big { font-size: 64px; line-height: 68px; }
+.result .big span { font-size: 26px; }
+.warn { margin-top: 10px; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--coral-text); }
 
-.toast { position: fixed; left: 50%; bottom: calc(var(--sb) + 150px); transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 15px; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 30; white-space: nowrap; }
+/* Calendar */
+.cal-nav { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-grid .wd { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 4px; }
+.cal-grid button { all: unset; box-sizing: border-box; height: 40px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; }
+.cal-grid button.today { box-shadow: inset 0 0 0 1.5px var(--primary); }
+.cal-grid button.sel { background: var(--primary); font-weight: 600; box-shadow: none; }
+.chipbtn { all: unset; height: 36px; padding: 0 14px; border-radius: 999px; background: var(--chip); color: var(--green-text); font-size: 15px; font-weight: 600; display: flex; align-items: center; cursor: pointer; }
+
+.toast { position: fixed; left: 50%; bottom: calc(var(--sb) + 160px); transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 15px; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 30; white-space: nowrap; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
-:focus-visible { outline: 2px solid var(--line-fill); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
-<body class="on-leave">
+<body class="on-today">
 <div class="page">
-  <section class="view on" id="v-leave" aria-label="Leave">
+  <section class="view on" id="v-today" aria-label="Today">
     <div class="wrap">
-      <p class="t-small muted" id="today"></p>
-      <h1 class="t-display" id="daysLeft" style="margin-top:24px"></h1>
-      <p class="t-body muted" id="hoursLeft" style="margin-top:6px"></p>
-      <div id="lines"></div>
-      <div class="section">
-        <h2 class="t-section" style="margin-bottom:4px">Your leave</h2>
-        <div class="list" id="buckets"></div>
+      <button class="datebtn" id="dateBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span id="dateLabel"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div style="margin-top:36px">
+        <p class="label" id="haveLabel"></p>
+        <p class="big" id="haveNum"></p>
       </div>
+      <h2 class="h2">When they expire</h2>
+      <div class="list" id="expiry"></div>
+      <div id="newLine"></div>
     </div>
   </section>
 
-  <section class="view" id="v-timeline" aria-label="Timeline">
+  <section class="view" id="v-plans" aria-label="Plans">
     <div class="wrap">
-      <p class="t-small muted">What arrives and what ends</p>
-      <h1 class="t-display" style="margin-top:24px">Timeline</h1>
-      <div class="list" id="tl" style="margin-top:16px"></div>
-      <div class="section" style="margin-top:28px">
-        <h2 class="t-section" id="takenTitle" style="margin-bottom:4px"></h2>
-        <div class="list" id="taken"></div>
-      </div>
+      <h1 class="title">Plans</h1>
+      <p class="muted" style="margin-top:6px;font-size:15px">Time off you have logged</p>
+      <div class="list" id="plans" style="margin-top:16px"></div>
+      <p class="hint" id="plansHint">Tap one to change or delete it.</p>
     </div>
   </section>
 
   <section class="view" id="v-settings" aria-label="Settings">
     <div class="wrap">
-      <p class="t-small muted">Leave</p>
-      <h1 class="t-display" style="margin-top:24px">Settings</h1>
-      <div class="section" style="margin-top:32px">
-        <h2 class="t-section">Each year</h2>
-        <div class="card list">
-          <label class="field"><span class="t-body">Hours in a work day</span><input type="number" inputmode="decimal" id="sHpd" min="1" max="12" step="0.5"></label>
-          <label class="field"><span class="t-body">Statutory hours</span><input type="number" inputmode="decimal" id="sStat" min="0" step="0.5"></label>
-          <label class="field"><span class="t-body">Non-statutory hours</span><input type="number" inputmode="decimal" id="sExtra" min="0" step="0.5"></label>
-          <label class="field"><span class="t-body">Working time reduction hours</span><input type="number" inputmode="decimal" id="sWtr" min="0" step="0.5"></label>
-        </div>
-        <p class="t-small muted note">New days arrive on 1 January. Statutory days end on 30 June the year after. Non-statutory days end five years after their year. Working time reduction ends with its year. Weekends and Dutch public holidays are never counted as leave.</p>
+      <h1 class="title">Settings</h1>
+      <h2 class="sh">Each year</h2>
+      <div class="card">
+        <label class="srow"><span class="grow">Work day</span><input type="number" inputmode="decimal" id="sHpd" min="1" max="12" step="0.5"><span class="unit">hours</span></label>
+        <label class="srow"><span class="grow">Statutory</span><input type="number" inputmode="decimal" id="sStat" min="0" step="0.5"><span class="unit">days</span></label>
+        <label class="srow"><span class="grow">Non-statutory</span><input type="number" inputmode="decimal" id="sExtra" min="0" step="0.5"><span class="unit">days</span></label>
+        <label class="srow"><span class="grow">Working time reduction</span><input type="number" inputmode="decimal" id="sWtr" min="0" step="0.5"><span class="unit">days</span></label>
       </div>
-      <div class="section" style="margin-top:32px">
-        <h2 class="t-section">Company numbers</h2>
-        <div class="card list">
-          <button class="row" id="matchBtn"><div><p class="t-body">Match company numbers</p><p class="t-small muted sub" id="baseLine"></p></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--chevron)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-        </div>
+      <p class="note">Change these if your contract changes.</p>
+      <h2 class="sh">Rules</h2>
+      <div class="card">
+        <div class="srow"><div class="grow"><p>Statutory</p><p class="sub">Ends Jun 30 the year after</p></div></div>
+        <div class="srow"><div class="grow"><p>Non-statutory</p><p class="sub">Ends Dec 31, five years later</p></div></div>
+        <div class="srow"><div class="grow"><p>Working time reduction</p><p class="sub">Ends Dec 31 the same year</p></div></div>
+        <div class="srow"><div class="grow"><p>New days</p><p class="sub">Arrive every Jan 1</p></div></div>
+        <div class="srow"><div class="grow"><p>Which days go first</p><p class="sub">The days that end first</p></div></div>
+        <div class="srow"><div class="grow"><p>Not counted</p><p class="sub">Weekends and Dutch public holidays</p></div></div>
       </div>
-      <div class="section" style="margin-top:32px">
-        <h2 class="t-section">Backup</h2>
-        <div class="card list">
-          <button class="row" id="exportBtn"><p class="t-body">Save a backup file</p></button>
-          <label class="row" style="position:relative"><p class="t-body">Restore from a file</p><input type="file" id="importFile" accept="application/json,.json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label>
-        </div>
-        <p class="t-small muted note">Everything stays on this phone.</p>
+      <h2 class="sh">Company numbers</h2>
+      <div class="card">
+        <button class="srow" id="matchBtn"><div class="grow"><p>Match company numbers</p><p class="sub" id="baseLine"></p></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--chevron)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
+      <p class="note">Do this once a year, in January, so the app matches your HR system.</p>
+      <h2 class="sh">Backup</h2>
+      <div class="card">
+        <button class="srow" id="exportBtn"><span class="grow">Save a backup file</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--chevron)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <label class="srow" style="position:relative"><span class="grow">Restore from a file</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--chevron)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><input type="file" id="importFile" accept="application/json,.json" style="position:absolute;inset:0;opacity:0;cursor:pointer;width:100%"></label>
+      </div>
+      <p class="note">Your leave stays on this phone only.</p>
     </div>
   </section>
 
   <div class="bottom">
-    <div class="wrap">
-      <button class="main-btn" id="logBtn">Log time off</button>
-      <nav class="tabbar" aria-label="Tabs">
-        <button class="tabbtn" data-tab="leave" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>Leave</button>
-        <button class="tabbtn" data-tab="timeline"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Timeline</button>
-        <button class="tabbtn" data-tab="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Settings</button>
-      </nav>
-    </div>
+    <div class="btnwrap"><div class="wrap"><button class="main-btn" id="planBtn">Plan time off</button></div></div>
+    <nav class="tabbar" aria-label="Tabs">
+      <button class="tabbtn" data-tab="today" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg>Today</button>
+      <button class="tabbtn" data-tab="plans"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>Plans</button>
+      <button class="tabbtn" data-tab="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+    </nav>
   </div>
 </div>
 
-<!-- Log time off -->
-<div class="sheet-wrap" id="logSheet" role="dialog" aria-modal="true" aria-labelledby="logTitle">
+<!-- Check a date -->
+<div class="sheet-wrap" id="calSheet" role="dialog" aria-modal="true" aria-labelledby="calTitle">
   <div class="sheet">
     <span class="grab" aria-hidden="true"></span>
-    <div class="sheet-head">
-      <button class="round" data-close aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <p class="t-title" id="logTitle">Log time off</p>
-      <span></span>
-    </div>
+    <div class="sheet-head"><span></span><p class="st" id="calTitle">Check a date</p><button class="chipbtn" id="calToday">Today</button></div>
     <div class="sheet-body"><div class="wrap">
-      <div class="amount">
-        <p class="t-amount" id="dAmount"></p>
-        <p class="t-sub muted" id="dSub" style="margin-top:4px"></p>
+      <div class="cal-nav">
+        <button class="round sm" id="calPrev" aria-label="Month before"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <p class="st" id="calMonth" aria-live="polite"></p>
+        <button class="round sm" id="calNext" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div>
-      <div class="list" style="margin-top:20px">
-        <div class="field"><span class="t-body muted">From</span><label class="pillbtn"><span id="dFromL"></span><input type="date" id="dFrom" aria-label="From"></label></div>
-        <div class="field"><span class="t-body muted">Until</span><label class="pillbtn"><span id="dToL"></span><input type="date" id="dTo" aria-label="Until"></label></div>
-        <div class="field"><span class="t-body muted">Hours</span>
-          <div class="stepper">
-            <button class="round" id="dLess" aria-label="One hour less"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
-            <p class="val" id="dHours" aria-live="polite"></p>
-            <button class="round" id="dMore" aria-label="One hour more"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
-          </div>
-        </div>
-      </div>
-      <div style="margin-top:28px">
-        <h2 class="t-section" style="margin-bottom:4px">Taken from</h2>
-        <div id="dTakes"></div>
-      </div>
-      <p class="t-sub muted" style="margin-top:24px;text-align:center" id="dAfter"></p>
+      <div class="cal-grid" style="margin-top:14px" id="calGrid"></div>
     </div></div>
-    <div class="sheet-foot"><div class="wrap"><button class="main-btn" id="dSave">Save</button></div></div>
+    <div class="sheet-foot"><div class="wrap"><button class="main-btn" id="calShow"></button></div></div>
   </div>
 </div>
 
-<!-- One logged entry -->
-<div class="sheet-wrap" id="entrySheet" role="dialog" aria-modal="true" aria-labelledby="eTitle">
-  <div class="sheet">
+<!-- Plan time off -->
+<div class="sheet-wrap" id="planSheet" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+  <div class="sheet full">
     <span class="grab" aria-hidden="true"></span>
     <div class="sheet-head">
       <button class="round" data-close aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <p class="t-title" id="eTitle">Time off</p>
-      <span></span>
+      <p class="st" id="planTitle">Plan time off</p><span></span>
     </div>
     <div class="sheet-body"><div class="wrap">
-      <div class="amount"><p class="t-amount" id="eAmount"></p><p class="t-sub muted" id="eDates" style="margin-top:4px"></p></div>
-      <div style="margin-top:28px">
-        <h2 class="t-section" style="margin-bottom:4px">Taken from</h2>
-        <div class="list" id="eTakes"></div>
+      <div class="card" style="margin-top:20px">
+        <div class="frow"><p>From</p><label class="pillbtn"><span id="pFromL"></span><input type="date" id="pFrom" aria-label="From"></label></div>
+        <div class="frow"><p>Until</p><label class="pillbtn"><span id="pToL"></span><input type="date" id="pTo" aria-label="Until"></label></div>
+        <div class="frow"><p>Days</p><div class="stepper"><button class="round sm" id="dLess" aria-label="One day less"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button><p class="val" id="pDays" aria-live="polite"></p><button class="round sm" id="dMore" aria-label="One day more"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button></div></div>
+        <div class="frow"><p>Hours</p><div class="stepper"><button class="round sm" id="hLess" aria-label="One hour less"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button><p class="val" id="pHours" aria-live="polite"></p><button class="round sm" id="hMore" aria-label="One hour more"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button></div></div>
+      </div>
+      <div class="result">
+        <p class="label" id="pOff"></p>
+        <p class="big" id="pAfter"></p>
+        <p class="warn" id="pWarn"></p>
       </div>
     </div></div>
-    <div class="sheet-foot"><div class="wrap"><button class="text-btn coral" id="eDelete">Delete</button></div></div>
+    <div class="sheet-foot"><div class="wrap"><button class="main-btn" id="pSave">Save</button><button class="text-btn" id="pDelete" hidden>Delete</button></div></div>
   </div>
 </div>
 
 <!-- Match company numbers -->
 <div class="sheet-wrap" id="matchSheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
-  <div class="sheet">
+  <div class="sheet full">
     <span class="grab" aria-hidden="true"></span>
     <div class="sheet-head">
       <button class="round" data-close aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <p class="t-title" id="mTitle">Company numbers</p>
-      <span></span>
+      <p class="st" id="mTitle">Company numbers</p><span></span>
     </div>
     <div class="sheet-body"><div class="wrap">
-      <p class="t-sub muted" style="margin-top:24px">Type the hours left today, as the company shows them, before any leave you planned here.</p>
-      <div class="card list" id="mRows"></div>
-      <div class="card"><label class="field"><span class="t-body">Taken this year</span><input type="number" inputmode="decimal" id="mTaken" step="0.5"></label></div>
+      <p class="muted" style="margin-top:24px;font-size:15px;line-height:20px">Type the hours left today, as your HR system shows them, before any time off you planned here.</p>
+      <div class="card" id="mRows"></div>
     </div></div>
     <div class="sheet-foot"><div class="wrap"><button class="main-btn" id="mSave">Save</button></div></div>
   </div>
@@ -268,13 +263,9 @@ body:not(.on-leave) #logBtn { display: none; }
 'use strict';
 const KEY = 'leave-v1';
 const ORDER = { wtr: 0, statutory: 1, extra: 2 };
-const SHOW = { statutory: 0, extra: 1, wtr: 2 };
 const NAME = { statutory: 'Statutory', extra: 'Non-statutory', wtr: 'Working time reduction' };
-const LOWER = { statutory: 'statutory', extra: 'non-statutory', wtr: 'working time reduction' };
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONTH = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const WDAY = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 const START = {
   v: 1, hpd: 8,
@@ -294,12 +285,9 @@ const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate(
 const dateOf = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const todayIso = () => iso(new Date());
 const yearOf = (s) => Number(s.slice(0, 4));
-const long = (s) => { const d = dateOf(s); return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
-const short = (s) => { const d = dateOf(s); return `${WD[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`; };
-const dayMonth = (s) => { const d = dateOf(s); return `${d.getDate()} ${MON[d.getMonth()]}`; };
-const fullDate = (s) => { const d = dateOf(s); return `${d.getDate()} ${MONTH[d.getMonth()]} ${d.getFullYear()}`; };
-const daysBetween = (a, b) => Math.round((dateOf(b) - dateOf(a)) / 86400000);
+const fmtDate = (s) => { const d = dateOf(s); return `${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const daysBetween = (a, b) => Math.round((dateOf(b) - dateOf(a)) / 86400000);
 function expiry(kind, year) {
   if (kind === 'statutory') return `${year + 1}-06-30`;
   if (kind === 'extra') return `${year + 5}-12-31`;
@@ -344,6 +332,7 @@ function chunks(e) {
 
 /* ---------- state ---------- */
 let state = load();
+let viewDate = null; // null means today
 function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.base && Array.isArray(s.entries)) return s; } catch (e) {}
   return JSON.parse(JSON.stringify(START));
@@ -353,20 +342,18 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catc
 const round1 = (x) => Math.round(x * 10) / 10;
 const fmt = (x) => { const r = round1(x); return (Object.is(r, -0) ? 0 : r).toString(); };
 const days = (h) => fmt(h / state.hpd);
-const daysWord = (h) => `${days(h)} ${round1(h / state.hpd) <= 1 ? 'day' : 'days'}`;
+const daysWord = (h) => `${days(h)} ${round1(h / state.hpd) === 1 ? 'day' : 'days'}`;
 const hoursWord = (h) => `${fmt(h)} ${fmt(h) === '1' ? 'hour' : 'hours'}`;
 const amountWord = (h) => (h < state.hpd ? hoursWord(h) : daysWord(h));
-const amountSub = (h) => (h < state.hpd ? daysWord(h) : hoursWord(h));
-const label = (b) => `${NAME[b.kind]} ${b.year}`;
 const uid = () => Math.random().toString(36).slice(2, 10);
 const byExp = (a, b) => (a.exp < b.exp ? -1 : a.exp > b.exp ? 1 : ORDER[a.kind] - ORDER[b.kind]);
 
-/* Every bucket since the last company match, each new year's days, and every day off taken from the bucket that ends first. */
+/* Buckets since the last company match plus each new year's days. Every planned day comes out of the bucket that ends first. */
 function simulate(entries) {
   const baseDate = state.base.date, baseYear = yearOf(baseDate);
   const parts = [];
   entries.forEach((e) => chunks(e).forEach((c) => { if (c.date >= baseDate) parts.push({ id: e.id, date: c.date, hours: c.hours }); }));
-  let upto = Math.max(yearOf(todayIso()) + 1, baseYear);
+  let upto = Math.max(yearOf(todayIso()) + 1, yearOf(viewDate || todayIso()) + 1, baseYear);
   parts.forEach((p) => { upto = Math.max(upto, yearOf(p.date)); });
   const buckets = state.base.buckets.map((b) => ({ ...b, start: baseDate, exp: expiry(b.kind, b.year), left: b.hours }));
   for (let y = baseYear + 1; y <= upto; y++) {
@@ -384,104 +371,66 @@ function simulate(entries) {
       if (need <= 0) return;
       const t = Math.min(need, b.left);
       let take = r.takes.find((x) => x.bucket === b);
-      if (!take) { take = { bucket: b, hours: 0, before: b.left }; r.takes.push(take); }
+      if (!take) { take = { bucket: b, hours: 0 }; r.takes.push(take); }
       take.hours += t; b.left -= t; need -= t;
     });
     r.short += need;
   });
   return { buckets, result };
 }
-
-function availableOn(buckets, day) { return buckets.filter((b) => b.start <= day && day <= b.exp && b.left > 0.001); }
-function leftOn(buckets, day) { return availableOn(buckets, day).reduce((s, b) => s + b.left, 0); }
-function takenIn(year, before) {
-  let t = Number(state.base.taken[year]) || 0;
-  state.entries.forEach((e) => chunks(e).forEach((c) => {
-    if (yearOf(c.date) === year && c.date >= state.base.date && (!before || c.date < before)) t += c.hours;
-  }));
-  return t;
-}
+const availableOn = (buckets, day) => buckets.filter((b) => b.start <= day && day <= b.exp && b.left > 0.001).sort(byExp);
+const totalOn = (buckets, day) => availableOn(buckets, day).reduce((s, b) => s + b.left, 0);
 
 /* ---------- render ---------- */
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const CHECK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const CLOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg>';
+const bigNum = (h) => `${days(h)}<span>${round1(h / state.hpd) === 1 ? 'day' : 'days'}</span>`;
 
-function render() { renderLeave(); renderTimeline(); renderSettings(); }
+function render() { renderToday(); renderPlans(); renderSettings(); }
 
-function renderLeave() {
-  const today = todayIso(), d = new Date();
-  $('today').textContent = `${WDAY[d.getDay()]}, ${MONTH[d.getMonth()]} ${d.getDate()}`;
+function renderToday() {
+  const today = todayIso(), day = viewDate && viewDate !== today ? viewDate : today;
+  const isToday = day === today;
+  $('dateLabel').textContent = isToday ? `Today, ${fmtDate(today)}` : fmtDate(day);
   const { buckets } = simulate(state.entries);
-  const avail = availableOn(buckets, today).sort(byExp);
+  const avail = availableOn(buckets, day);
   const total = avail.reduce((s, b) => s + b.left, 0);
-  $('daysLeft').textContent = `${daysWord(total)} left`;
-  $('hoursLeft').textContent = hoursWord(total);
-
-  let lines = '';
-  const yearEnd = `${yearOf(today)}-12-31`;
-  const thisYear = avail.filter((b) => b.exp <= yearEnd);
-  if (thisYear.length) {
-    const h = thisYear.reduce((s, b) => s + b.left, 0), last = thisYear[thisYear.length - 1].exp;
-    lines += `<div class="yearline coral">${CLOCK}${daysWord(h)} end ${thisYear.length > 1 ? 'by' : 'on'} ${dayMonth(last)}</div>`;
-  } else {
-    lines += `<div class="yearline">${CHECK}Nothing ends this year</div>`;
-  }
-  buckets.filter((b) => b.exp < today && b.left > 0.001 && b.exp >= state.base.date && daysBetween(b.exp, today) <= 60).forEach((b) => {
-    lines += `<div class="yearline coral" style="margin-top:6px">${CLOCK}${daysWord(b.left)} of ${esc(label(b))} ended unused</div>`;
-  });
-  $('lines').innerHTML = lines;
-
-  $('buckets').innerHTML = avail.length ? avail.map((b, i) => `<div class="row"><div><div class="name"><p class="t-body">${esc(label(b))}</p>${i === 0 && avail.length > 1 ? '<span class="chip">Use first</span>' : ''}</div><p class="t-small muted sub">Ends ${long(b.exp)}</p></div><p class="t-body">${daysWord(b.left)}</p></div>`).join('')
-    : `<p class="empty t-sub">No days left right now.</p>`;
+  $('haveLabel').textContent = isToday ? 'I have' : 'I’ll have';
+  $('haveNum').innerHTML = bigNum(total);
+  $('expiry').innerHTML = avail.length ? avail.map((b) => `<div class="row"><div><p class="amt">${daysWord(b.left)}</p><p class="type">${NAME[b.kind]}</p></div><p class="date">${fmtDate(b.exp)}</p></div>`).join('')
+    : `<p class="empty">No days left on this date.</p>`;
+  const nextJan = `${yearOf(day) + 1}-01-01`;
+  const coming = buckets.filter((b) => b.start === nextJan).reduce((s, b) => s + b.hours, 0);
+  $('newLine').innerHTML = coming > 0 ? `<div class="newline"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${days(coming)} new days arrive on ${fmtDate(nextJan)}</div>` : '';
 }
 
-function renderTimeline() {
+function renderPlans() {
   const today = todayIso();
-  const { buckets, result } = simulate(state.entries);
-  const events = {};
-  const add = (date, type, b, h) => { const k = date + type; (events[k] = events[k] || { date, type, items: [] }).items.push({ b, h }); };
-  buckets.forEach((b) => {
-    if (b.start > today) add(b.start, 'in', b, b.hours);
-    if (b.exp >= today && b.left > 0.001) add(b.exp, 'end', b, b.left);
-  });
-  const list = Object.values(events).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.type === 'in' ? -1 : 1));
-  let firstEnd = true;
-  $('tl').innerHTML = list.length ? list.map((ev) => {
-    const h = ev.items.reduce((s, x) => s + x.h, 0);
-    if (ev.type === 'in') {
-      const det = ev.items.slice().sort((a, b) => SHOW[a.b.kind] - SHOW[b.b.kind]).map((x) => `${days(x.h)} ${LOWER[x.b.kind]}`).join(', ');
-      return `<div class="tl-item"><span class="dot in"></span><div class="grow"><div class="top"><p class="t-body">${long(ev.date)}</p><p class="t-body green" style="font-weight:500">+${daysWord(h)}</p></div><p class="t-small muted" style="margin-top:3px">${esc(det)}</p></div></div>`;
-    }
-    const first = firstEnd; firstEnd = false;
-    return `<div class="tl-item"><span class="dot ${first ? 'end' : ''}"></span><div class="grow"><div class="top"><p class="t-body">${long(ev.date)}</p><p class="t-body ${first ? 'coral' : ''}" style="${first ? 'font-weight:500' : ''}">${daysWord(h)} end</p></div><p class="t-small muted" style="margin-top:3px">${esc(ev.items.map((x) => label(x.b)).join(', '))}${first ? ', if not used' : ''}</p></div></div>`;
-  }).join('') : `<p class="empty t-sub">Nothing coming up.</p>`;
-
-  const year = yearOf(today);
-  $('takenTitle').textContent = `Taken in ${year}`;
-  const t = takenIn(year);
-  const mine = state.entries.filter((e) => yearOf(e.to) >= year).slice().sort((a, b) => (a.from < b.from ? 1 : -1));
-  let html = `<div class="row" style="min-height:50px"><p class="t-body">${daysWord(t)}</p><p class="t-small muted">${hoursWord(t)}</p></div>`;
-  html += mine.map((e) => {
+  const { result } = simulate(state.entries);
+  const list = state.entries.filter((e) => e.to >= today).slice().sort((a, b) => (a.from < b.from ? -1 : 1));
+  $('plans').innerHTML = list.length ? list.map((e) => {
     const r = result[e.id];
-    const warn = r && r.short > 0.001 ? `<span class="coral">, ${amountWord(r.short)} short</span>` : '';
-    return `<button class="row" data-entry="${e.id}"><div><p class="t-body">${rangeText(e)}</p><p class="t-small muted sub">${e.from > today ? 'Planned' : 'Taken'}${warn}</p></div><p class="t-body">${amountWord(e.hours)}</p></button>`;
-  }).join('');
-  $('taken').innerHTML = html;
+    const types = r ? [...new Set(r.takes.map((t) => NAME[t.bucket.kind]))].join(' and ') : '';
+    const short = r && r.short > 0.001 ? `<span style="color:var(--coral-text)">${types ? ', ' : ''}${amountWord(r.short)} more than you have</span>` : '';
+    const range = e.from === e.to ? fmtDate(e.from) : `${fmtDate(e.from)} to ${fmtDate(e.to)}`;
+    return `<button class="row" data-entry="${e.id}"><div style="flex:1"><p style="font-size:17px;line-height:22px">${range}</p><p class="type">${esc(types)}${short}</p></div><p style="font-size:17px">${amountWord(e.hours)}</p><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--chevron)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  }).join('') : `<p class="empty">No time off planned.</p>`;
+  $('plansHint').hidden = !list.length;
 }
-function rangeText(e) { return e.from === e.to ? short(e.from) : `${short(e.from)} to ${short(e.to)}`; }
 
 function renderSettings() {
-  $('sHpd').value = state.hpd; $('sStat').value = state.yearly.statutory; $('sExtra').value = state.yearly.extra; $('sWtr').value = state.yearly.wtr;
-  $('baseLine').textContent = `Last matched ${long(state.base.date)}`;
+  $('sHpd').value = state.hpd;
+  $('sStat').value = fmt(state.yearly.statutory / state.hpd);
+  $('sExtra').value = fmt(state.yearly.extra / state.hpd);
+  $('sWtr').value = fmt(state.yearly.wtr / state.hpd);
+  $('baseLine').textContent = `Last matched ${fmtDate(state.base.date)}`;
 }
 
 /* ---------- tabs ---------- */
 function showTab(t) {
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'v-' + t));
   document.querySelectorAll('.tabbtn').forEach((b) => { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  document.body.classList.toggle('on-leave', t === 'leave');
+  document.body.className = 'on-' + t;
   $('v-' + t).scrollTop = 0;
 }
 document.querySelectorAll('.tabbtn').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
@@ -506,95 +455,122 @@ document.querySelectorAll('.sheet-wrap').forEach((w) => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openSheets.length) close(openSheets[openSheets.length - 1]); });
 
-/* ---------- log ---------- */
+/* ---------- check a date ---------- */
+let cal = null;
+$('dateBtn').addEventListener('click', () => {
+  const sel = viewDate || todayIso(), d = dateOf(sel);
+  cal = { sel, y: d.getFullYear(), m: d.getMonth() };
+  renderCal(); open('calSheet');
+});
+function renderCal() {
+  const today = todayIso();
+  $('calMonth').textContent = `${MONTH[cal.m]} ${cal.y}`;
+  const first = new Date(cal.y, cal.m, 1), lead = (first.getDay() + 6) % 7, n = new Date(cal.y, cal.m + 1, 0).getDate();
+  let html = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((w) => `<span class="wd">${w}</span>`).join('');
+  for (let i = 0; i < lead; i++) html += '<span></span>';
+  for (let d = 1; d <= n; d++) {
+    const s = iso(new Date(cal.y, cal.m, d));
+    const cls = [s === today ? 'today' : '', s === cal.sel ? 'sel' : ''].join(' ').trim();
+    html += `<button class="${cls}" data-day="${s}" aria-label="${fmtDate(s)}"${s === cal.sel ? ' aria-pressed="true"' : ''}>${d}</button>`;
+  }
+  $('calGrid').innerHTML = html;
+  $('calShow').textContent = cal.sel === today ? 'Show today' : `Show ${fmtDate(cal.sel)}`;
+}
+$('calGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-day]'); if (!b) return; cal.sel = b.dataset.day; renderCal(); });
+$('calPrev').addEventListener('click', () => { cal.m--; if (cal.m < 0) { cal.m = 11; cal.y--; } renderCal(); });
+$('calNext').addEventListener('click', () => { cal.m++; if (cal.m > 11) { cal.m = 0; cal.y++; } renderCal(); });
+$('calToday').addEventListener('click', () => { viewDate = null; renderToday(); close('calSheet'); });
+$('calShow').addEventListener('click', () => { viewDate = cal.sel === todayIso() ? null : cal.sel; renderToday(); close('calSheet'); });
+
+/* ---------- plan time off ---------- */
 let draft = null;
 function nextWorkday() { let d = new Date(); while (!isWorkday(d)) d = addDays(d, 1); return iso(d); }
-const fullHours = () => workdayList(draft.from, draft.to).length * state.hpd;
-$('logBtn').addEventListener('click', () => { const d = nextWorkday(); draft = { from: d, to: d }; draft.hours = fullHours(); renderDraft(); open('logSheet'); });
-function renderDraft() {
-  const h = draft.hours, max = fullHours();
-  $('dAmount').textContent = amountWord(h);
-  $('dSub').textContent = amountSub(h);
-  $('dFrom').value = draft.from; $('dTo').value = draft.to;
-  $('dFromL').textContent = short(draft.from); $('dToL').textContent = short(draft.to);
-  $('dHours').textContent = fmt(h);
-  $('dLess').disabled = h <= 1; $('dMore').disabled = h >= max;
-  $('dSave').disabled = h <= 0;
-  if (h <= 0) {
-    $('dTakes').innerHTML = `<p class="empty t-sub">${draft.to < draft.from ? 'Until comes before From.' : 'These are weekend days or public holidays.'}</p>`;
-    $('dAfter').textContent = ''; return;
+const maxDays = () => workdayList(draft.from, draft.to).length;
+const draftHours = () => draft.days * state.hpd + draft.hours;
+function openPlan(entry) {
+  if (entry) {
+    const full = Math.floor(entry.hours / state.hpd);
+    draft = { id: entry.id, from: entry.from, to: entry.to, days: full, hours: round1(entry.hours - full * state.hpd) };
+  } else {
+    const d = nextWorkday(); draft = { from: d, to: d, days: 1, hours: 0 };
   }
-  const e = { id: '_draft', from: draft.from, to: draft.to, hours: h };
-  const { buckets, result } = simulate(state.entries.concat(e));
-  const r = result._draft;
-  if (!r) { $('dTakes').innerHTML = `<p class="empty t-sub">This is before the last company match, so it does not change your days.</p>`; $('dAfter').textContent = ''; return; }
-  let html = r.takes.map((t) => {
-    const pct = t.before > 0 ? Math.max(1, Math.min(100, Math.round(t.hours / t.before * 100))) : 0;
-    return `<div style="padding:12px 0"><div style="display:flex;justify-content:space-between;gap:12px"><p class="t-body">${esc(label(t.bucket))}</p><p class="t-body">${amountWord(t.hours)}</p></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
-  }).join('');
-  const first = r.takes[0];
-  let note = 'The days that end first go first.';
-  if (first && first.before - first.hours > 0.001 && daysBetween(draft.from, first.bucket.exp) <= 366) note += ` ${daysWord(first.before - first.hours)} left to use by ${fullDate(first.bucket.exp)}.`;
-  if (r.short > 0.001) note = `<span class="coral">${amountWord(r.short)} more than you have.</span> ` + note;
-  html += `<p class="t-small muted" style="margin-top:2px">${note}</p>`;
-  $('dTakes').innerHTML = html;
-  const after = leftOn(buckets, todayIso());
-  $('dAfter').innerHTML = `After this <span class="green w6">${daysWord(after)} left</span>`;
+  $('planTitle').textContent = entry ? 'Change time off' : 'Plan time off';
+  $('pDelete').hidden = !entry;
+  renderPlan(); open('planSheet');
 }
-$('dFrom').addEventListener('change', (e) => { if (!e.target.value) return; draft.from = e.target.value; if (draft.to < draft.from) draft.to = draft.from; draft.hours = fullHours(); renderDraft(); });
-$('dTo').addEventListener('change', (e) => { if (!e.target.value) return; draft.to = e.target.value; draft.hours = fullHours(); renderDraft(); });
-$('dLess').addEventListener('click', () => { draft.hours = Math.max(1, Math.ceil(draft.hours) - 1); renderDraft(); });
-$('dMore').addEventListener('click', () => { draft.hours = Math.min(fullHours(), Math.floor(draft.hours) + 1); renderDraft(); });
-$('dSave').addEventListener('click', () => {
-  if (draft.hours <= 0) return;
-  state.entries.push({ id: uid(), from: draft.from, to: draft.to, hours: draft.hours });
-  save(); render(); close('logSheet'); toast(`${amountWord(draft.hours)} logged`);
+$('planBtn').addEventListener('click', () => openPlan(null));
+$('plans').addEventListener('click', (ev) => { const b = ev.target.closest('[data-entry]'); if (!b) return; const e = state.entries.find((x) => x.id === b.dataset.entry); if (e) openPlan(e); });
+function renderPlan() {
+  const max = maxDays(), cap = max * state.hpd, h = draftHours();
+  $('pFrom').value = draft.from; $('pTo').value = draft.to;
+  $('pFromL').textContent = fmtDate(draft.from); $('pToL').textContent = fmtDate(draft.to);
+  $('pDays').textContent = draft.days; $('pHours').textContent = fmt(draft.hours);
+  $('dLess').disabled = draft.days <= 0; $('dMore').disabled = h + state.hpd > cap;
+  $('hLess').disabled = draft.hours <= 0; $('hMore').disabled = draft.hours + 1 >= state.hpd || h + 1 > cap;
+  $('pSave').disabled = h <= 0;
+  if (h <= 0) {
+    $('pOff').textContent = max ? 'Choose days or hours.' : 'These are weekend days or public holidays.';
+    $('pAfter').innerHTML = ''; $('pWarn').textContent = ''; return;
+  }
+  const others = state.entries.filter((e) => e.id !== draft.id);
+  const me = { id: '_draft', from: draft.from, to: draft.to, hours: h };
+  const { buckets, result } = simulate(others.concat(me));
+  const today = todayIso();
+  $('pOff').textContent = `${amountWord(h)} off. After this I’ll have`;
+  $('pAfter').innerHTML = bigNum(totalOn(buckets, today));
+  const r = result._draft;
+  let warn = '';
+  if (r && r.short > 0.001) warn = `That is ${amountWord(r.short)} more than you have.`;
+  else {
+    const soon = availableOn(buckets, today).filter((b) => daysBetween(today, b.exp) <= 366);
+    if (soon.length) { const exp = soon[0].exp; const left = soon.filter((b) => b.exp === exp).reduce((s, b) => s + b.left, 0); warn = `${daysWord(left)} still expire on ${fmtDate(exp)}`; }
+  }
+  $('pWarn').textContent = warn;
+}
+function setDates() { draft.days = maxDays(); draft.hours = 0; renderPlan(); }
+$('pFrom').addEventListener('change', (e) => { if (!e.target.value) return; draft.from = e.target.value; if (draft.to < draft.from) draft.to = draft.from; setDates(); });
+$('pTo').addEventListener('change', (e) => { if (!e.target.value) return; draft.to = e.target.value; if (draft.to < draft.from) draft.from = draft.to; setDates(); });
+$('dLess').addEventListener('click', () => { draft.days = Math.max(0, draft.days - 1); renderPlan(); });
+$('dMore').addEventListener('click', () => { draft.days += 1; renderPlan(); });
+$('hLess').addEventListener('click', () => { draft.hours = Math.max(0, Math.ceil(draft.hours) - 1); renderPlan(); });
+$('hMore').addEventListener('click', () => { draft.hours = Math.floor(draft.hours) + 1; renderPlan(); });
+$('pSave').addEventListener('click', () => {
+  const h = draftHours(); if (h <= 0) return;
+  const editing = !!draft.id;
+  if (editing) { const e = state.entries.find((x) => x.id === draft.id); Object.assign(e, { from: draft.from, to: draft.to, hours: h }); }
+  else state.entries.push({ id: uid(), from: draft.from, to: draft.to, hours: h });
+  save(); render(); close('planSheet'); toast(editing ? 'Changed' : `${amountWord(h)} planned`);
 });
-
-/* ---------- one entry ---------- */
-let openEntry = null;
-$('taken').addEventListener('click', (ev) => {
-  const b = ev.target.closest('[data-entry]'); if (!b) return;
-  const e = state.entries.find((x) => x.id === b.dataset.entry); if (!e) return;
-  openEntry = e;
-  $('eAmount').textContent = amountWord(e.hours);
-  $('eDates').textContent = rangeText(e);
-  const r = simulate(state.entries).result[e.id];
-  $('eTakes').innerHTML = r && r.takes.length ? r.takes.map((t) => `<div class="row" style="min-height:54px"><p class="t-body">${esc(label(t.bucket))}</p><p class="t-body">${amountWord(t.hours)}</p></div>`).join('') : `<p class="empty t-sub">Before the last company match.</p>`;
-  open('entrySheet');
-});
-$('eDelete').addEventListener('click', () => {
-  if (!openEntry || !confirm('Delete this time off?')) return;
-  state.entries = state.entries.filter((x) => x.id !== openEntry.id);
-  save(); render(); close('entrySheet'); toast('Deleted');
+$('pDelete').addEventListener('click', () => {
+  if (!draft.id || !confirm('Delete this time off?')) return;
+  state.entries = state.entries.filter((x) => x.id !== draft.id);
+  save(); render(); close('planSheet'); toast('Deleted');
 });
 
 /* ---------- settings ---------- */
 function num(v, fallback) { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) || n < 0 ? fallback : n; }
-[['sHpd', 'hpd'], ['sStat', 'statutory'], ['sExtra', 'extra'], ['sWtr', 'wtr']].forEach(([id, k]) => {
-  $(id).addEventListener('change', (e) => {
-    if (k === 'hpd') state.hpd = Math.max(1, num(e.target.value, state.hpd));
-    else state.yearly[k] = num(e.target.value, state.yearly[k]);
-    save(); render();
-  });
+$('sHpd').addEventListener('change', (e) => {
+  const old = state.hpd, hpd = Math.max(1, num(e.target.value, old));
+  ['statutory', 'extra', 'wtr'].forEach((k) => { state.yearly[k] = state.yearly[k] / old * hpd; });
+  state.hpd = hpd; save(); render();
+});
+[['sStat', 'statutory'], ['sExtra', 'extra'], ['sWtr', 'wtr']].forEach(([id, k]) => {
+  $(id).addEventListener('change', (e) => { state.yearly[k] = num(e.target.value, state.yearly[k] / state.hpd) * state.hpd; save(); render(); });
 });
 
 let matchRows = [];
 $('matchBtn').addEventListener('click', () => {
   const today = todayIso();
-  const past = state.entries.map((e) => ({ ...e, hours: chunks(e).filter((c) => c.date < today).reduce((s, c) => s + c.hours, 0), to: e.to < today ? e.to : iso(addDays(dateOf(today), -1)) })).filter((e) => e.hours > 0 && e.from < today);
+  const past = state.entries.filter((e) => e.from < today).map((e) => ({ ...e, hours: chunks(e).filter((c) => c.date < today).reduce((s, c) => s + c.hours, 0) })).filter((e) => e.hours > 0);
   const { buckets } = simulate(past);
-  matchRows = buckets.filter((b) => b.start <= today && today <= b.exp).map((b) => ({ kind: b.kind, year: b.year, hours: round1(b.left) }));
-  $('mRows').innerHTML = matchRows.map((b, i) => `<label class="field"><span class="t-body">${esc(label(b))}</span><input type="number" inputmode="decimal" step="0.5" data-i="${i}" value="${b.hours}"></label>`).join('');
-  $('mTaken').value = round1(takenIn(yearOf(today), today));
+  matchRows = buckets.filter((b) => b.start <= today && today <= b.exp).sort(byExp).map((b) => ({ kind: b.kind, year: b.year, hours: round1(b.left) }));
+  $('mRows').innerHTML = matchRows.map((b, i) => `<label class="srow"><span class="grow">${NAME[b.kind]} ${b.year}</span><input type="number" inputmode="decimal" step="0.5" data-i="${i}" value="${b.hours}"><span class="unit">hours</span></label>`).join('');
   open('matchSheet');
 });
 $('mSave').addEventListener('click', () => {
   const today = todayIso();
   $('mRows').querySelectorAll('input').forEach((inp) => { matchRows[+inp.dataset.i].hours = num(inp.value, 0); });
-  const taken = {}; Object.keys(state.base.taken).forEach((y) => { if (+y !== yearOf(today)) taken[y] = state.base.taken[y]; });
-  taken[yearOf(today)] = num($('mTaken').value, 0);
-  state.base = { date: today, buckets: matchRows, taken };
+  state.base = { date: today, buckets: matchRows, taken: state.base.taken || {} };
   save(); render(); close('matchSheet'); toast('Matched');
 });
 
