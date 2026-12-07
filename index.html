@@ -59,6 +59,8 @@ html.sheet-open .page { transform: translateY(calc(var(--st) + 8px)) scale(.93);
 .warn { margin-top: 24px; border-radius: var(--radius-card); background: var(--coral-soft); padding: 20px var(--card-pad); display: flex; flex-direction: column; gap: 10px; }
 .warn .head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .warn p.body { color: var(--coral-body); }
+.yearline { margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--green-text); }
+.yearline.coral { color: var(--coral-text); }
 .calm { margin-top: 24px; border-radius: var(--radius-card); background: var(--soft); padding: 20px var(--card-pad); color: var(--green-text); }
 .section { margin-top: 28px; }
 .empty { padding: 18px 0; color: var(--muted); line-height: 22px; }
@@ -138,6 +140,7 @@ body:not(.on-leave) #logBtn { display: none; }
         <p class="t-label muted">Days left</p>
         <h1 class="t-big" id="daysLeft" style="margin-top:4px"></h1>
         <p class="t-small muted" id="hoursLeft" style="margin-top:4px"></p>
+        <div class="yearline" id="yearLine"></div>
       </div>
       <div id="alerts"></div>
       <div class="card" id="buckets"></div>
@@ -294,6 +297,7 @@ const yearOf = (s) => Number(s.slice(0, 4));
 const long = (s) => { const d = dateOf(s); return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`; };
 const short = (s) => { const d = dateOf(s); return `${WD[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`; };
 const dayMonth = (s) => { const d = dateOf(s); return `${d.getDate()} ${MONTH[d.getMonth()]}`; };
+const fullDate = (s) => { const d = dateOf(s); return `${d.getDate()} ${MONTH[d.getMonth()]} ${d.getFullYear()}`; };
 const daysBetween = (a, b) => Math.round((dateOf(b) - dateOf(a)) / 86400000);
 function workdays(from, to) {
   if (!from || !to || to < from) return 0;
@@ -375,10 +379,22 @@ function renderLeave() {
   $('daysLeft').textContent = days(total);
   $('hoursLeft').textContent = hoursWord(total);
 
+  const yearEnd = `${yearOf(today)}-12-31`;
+  const thisYear = avail.filter((b) => b.exp <= yearEnd);
+  const yl = $('yearLine');
+  if (thisYear.length) {
+    const h = thisYear.reduce((s, b) => s + b.left, 0), last = thisYear[thisYear.length - 1].exp;
+    const dd = dateOf(last);
+    yl.className = 'yearline coral';
+    yl.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg>${daysWord(h)} end${thisYear.length > 1 ? ' by' : ' on'} ${dd.getDate()} ${MON[dd.getMonth()]}`;
+  } else {
+    yl.className = 'yearline';
+    yl.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Nothing ends this year`;
+  }
   let alerts = '';
   const lost = buckets.filter((b) => b.exp < today && b.left > 0.001 && b.exp >= state.base.date && daysBetween(b.exp, today) <= 60);
   lost.forEach((b) => {
-    alerts += `<div class="warn"><div class="head"><p class="t-button coral">${daysWord(b.left)} ended unused</p><p class="t-small coral">${dayMonth(b.exp)}</p></div><p class="t-small body">${esc(label(b))} ended before it was used.</p></div>`;
+    alerts += `<div class="warn"><div class="head"><p class="t-button coral">${daysWord(b.left)} ended unused</p><p class="t-small coral">${fullDate(b.exp)}</p></div><p class="t-small body">${esc(label(b))} ended before it was used.</p></div>`;
   });
   const soon = avail.filter((b) => daysBetween(today, b.exp) <= 366);
   if (soon.length) {
@@ -387,7 +403,7 @@ function renderLeave() {
     const weeks = Math.max(1, Math.ceil(gap / 7)), months = gap / 30.4;
     const perMonth = months >= 1 ? ` About ${fmt(Math.ceil((h / state.hpd) / months * 2) / 2)} ${Math.ceil((h / state.hpd) / months * 2) / 2 === 1 ? 'day' : 'days'} a month.` : '';
     const names = group.map(label).join(' and ');
-    alerts += `<div class="warn"><div class="head"><p class="t-button coral">${daysWord(h)} expire</p><p class="t-small coral">${dayMonth(exp)}</p></div><p class="t-small body">Use your ${esc(names)} days in the next ${weeks === 1 ? 'week' : weeks + ' weeks'}.${perMonth}</p></div>`;
+    alerts += `<div class="warn"><div class="head"><p class="t-button coral">${daysWord(h)} expire</p><p class="t-small coral">${fullDate(exp)}</p></div><p class="t-small body">Use your ${esc(names)} days in the next ${weeks === 1 ? 'week' : weeks + ' weeks'}.${perMonth}</p></div>`;
   } else if (avail.length) {
     alerts += `<div class="calm"><p class="t-small">Nothing ends in the next year.</p></div>`;
   }
