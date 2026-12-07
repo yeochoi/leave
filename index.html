@@ -167,10 +167,10 @@ body:not(.on-leave) #logBtn { display: none; }
         <div class="card" style="margin-top:8px">
           <label class="field"><span class="t-body">Hours in a work day</span><input type="number" inputmode="decimal" id="sHpd" min="1" max="12" step="0.5"></label>
           <label class="field"><span class="t-body">Statutory hours</span><input type="number" inputmode="decimal" id="sStat" min="0" step="0.5"></label>
-          <label class="field"><span class="t-body">Extra hours</span><input type="number" inputmode="decimal" id="sExtra" min="0" step="0.5"></label>
+          <label class="field"><span class="t-body">Non-statutory hours</span><input type="number" inputmode="decimal" id="sExtra" min="0" step="0.5"></label>
           <label class="field"><span class="t-body">Working time reduction hours</span><input type="number" inputmode="decimal" id="sWtr" min="0" step="0.5"></label>
         </div>
-        <p class="t-caption muted note">New days arrive on 1 January. Statutory days end on 30 June the year after. Extra days end five years after their year. Working time reduction ends with its year.</p>
+        <p class="t-caption muted note">New days arrive on 1 January. Statutory days end on 30 June the year after. Non-statutory days end five years after their year. Working time reduction ends with its year.</p>
       </div>
       <div class="section">
         <p class="t-button">Company numbers</p>
@@ -271,7 +271,7 @@ body:not(.on-leave) #logBtn { display: none; }
 'use strict';
 const KEY = 'leave-v1';
 const ORDER = { wtr: 0, statutory: 1, extra: 2 };
-const NAME = { statutory: 'Statutory', extra: 'Extra', wtr: 'Working time reduction' };
+const NAME = { statutory: 'Statutory', extra: 'Non-statutory', wtr: 'Working time reduction' };
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const MONTH = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -428,7 +428,7 @@ function renderTimeline() {
     const h = ev.items.reduce((s, x) => s + x.h, 0);
     if (ev.type === 'in') {
       const SHOW = { statutory: 0, extra: 1, wtr: 2 };
-      const det = ev.items.slice().sort((a, b) => SHOW[a.b.kind] - SHOW[b.b.kind]).map((x) => `${days(x.h)} ${x.b.kind === 'wtr' ? 'working time reduction' : x.b.kind}`).join(', ');
+      const det = ev.items.slice().sort((a, b) => SHOW[a.b.kind] - SHOW[b.b.kind]).map((x) => `${days(x.h)} ${x.b.kind === 'wtr' ? 'working time reduction' : x.b.kind === 'extra' ? 'non-statutory' : x.b.kind}`).join(', ');
       return `<div class="tl-item"><span class="dot in"></span><div class="grow"><div class="top"><p class="t-body">${long(ev.date)}</p><p class="t-body w5 green">+${daysWord(h)}</p></div><p class="t-caption muted sub">${esc(det)}</p></div></div>`;
     }
     const first = firstEnd; firstEnd = false;
