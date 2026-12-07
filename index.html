@@ -515,7 +515,7 @@ function renderPlan() {
   const me = { id: '_draft', from: draft.from, to: draft.to, hours: h };
   const { buckets, result } = simulate(others.concat(me));
   const today = todayIso();
-  $('pOff').textContent = `${amountWord(h)} off. After this I’ll have`;
+  $('pOff').textContent = 'After this I’ll have';
   $('pAfter').innerHTML = bigNum(totalOn(buckets, today));
   const r = result._draft;
   let warn = '';
