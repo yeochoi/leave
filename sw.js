@@ -1,4 +1,4 @@
-const CACHE = 'leave-v14';
+const CACHE = 'leave-v15';
 const SHELL = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

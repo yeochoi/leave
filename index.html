@@ -80,6 +80,7 @@ div.srow { cursor: default; }
 .srow input[type=number] { width: 76px; text-align: center; font-size: 17px; border: 0; background: var(--bg); border-radius: 999px; padding: 8px 12px; outline: none; }
 .srow input[type=number]:focus { box-shadow: 0 0 0 2px var(--primary); }
 .srow .unit { width: 44px; color: var(--muted); font-size: 15px; }
+.srow .val { color: var(--muted); }
 .note { margin: 8px 4px 0; font-size: 13px; line-height: 18px; color: var(--muted); }
 
 /* Sheets */
@@ -160,10 +161,10 @@ div.srow { cursor: default; }
       <h1 class="title">Settings</h1>
       <h2 class="sh">Each year</h2>
       <div class="card">
-        <label class="srow"><span class="grow">Statutory</span><input type="number" inputmode="decimal" id="sStat" min="0" step="0.5"><span class="unit">days</span></label>
-        <label class="srow"><span class="grow">Non-statutory</span><input type="number" inputmode="decimal" id="sExtra" min="0" step="0.5"><span class="unit">days</span></label>
-        <label class="srow"><span class="grow">Working time reduction</span><input type="number" inputmode="decimal" id="sWtr" min="0" step="0.5"><span class="unit">days</span></label>
-        <div class="srow"><span class="grow" style="font-weight:600">Total</span><span id="sTotal" style="width:76px;text-align:center;font-weight:600"></span><span class="unit" style="color:var(--ink);font-weight:600">days</span></div>
+        <button class="srow" data-year="statutory"><span class="grow">Statutory</span><span class="val" id="sStat"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--chevron)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="srow" data-year="extra"><span class="grow">Non-statutory</span><span class="val" id="sExtra"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--chevron)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button class="srow" data-year="wtr"><span class="grow">Working time reduction</span><span class="val" id="sWtr"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--chevron)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="srow"><span class="grow" style="font-weight:600">Total</span><span id="sTotal" style="font-weight:600;margin-right:5px"></span></div>
       </div>
       <h2 class="sh">Rules</h2>
       <div class="card">
@@ -417,10 +418,10 @@ function renderPlans() {
 }
 
 function renderSettings() {
-  $('sStat').value = fmt(state.yearly.statutory / state.hpd);
-  $('sExtra').value = fmt(state.yearly.extra / state.hpd);
-  $('sWtr').value = fmt(state.yearly.wtr / state.hpd);
-  $('sTotal').textContent = days(state.yearly.statutory + state.yearly.extra + state.yearly.wtr);
+  $('sStat').textContent = daysWord(state.yearly.statutory);
+  $('sExtra').textContent = daysWord(state.yearly.extra);
+  $('sWtr').textContent = daysWord(state.yearly.wtr);
+  $('sTotal').textContent = daysWord(state.yearly.statutory + state.yearly.extra + state.yearly.wtr);
   $('baseLine').textContent = `Last matched ${fmtDate(state.base.date)}`;
 }
 
@@ -547,9 +548,12 @@ $('pDelete').addEventListener('click', () => {
 
 /* ---------- settings ---------- */
 function num(v, fallback) { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) || n < 0 ? fallback : n; }
-[['sStat', 'statutory'], ['sExtra', 'extra'], ['sWtr', 'wtr']].forEach(([id, k]) => {
-  $(id).addEventListener('change', (e) => { state.yearly[k] = num(e.target.value, state.yearly[k] / state.hpd) * state.hpd; save(); render(); });
-});
+document.querySelectorAll('[data-year]').forEach((b) => b.addEventListener('click', () => {
+  const k = b.dataset.year, label = b.querySelector('.grow').textContent;
+  const v = prompt(`${label}, days each year`, fmt(state.yearly[k] / state.hpd));
+  if (v === null) return;
+  state.yearly[k] = num(v, state.yearly[k] / state.hpd) * state.hpd; save(); render();
+}));
 
 let matchRows = [];
 $('matchBtn').addEventListener('click', () => {
